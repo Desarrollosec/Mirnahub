@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
-    <!-- AQUÍ ESTÁ LA MAGIA PARA QUE IMGUR NO BLOQUEE LA IMAGEN -->
+    <!-- Evita que Imgur bloquee la imagen si pruebas localmente -->
     <meta name="referrer" content="no-referrer">
     
-    <title>Imagen Responsive</title>
+    <title>Imagen Responsive con Loader Forzado</title>
     <style>
+        /* ================= CSS ================= */
         body {
             margin: 0;
             padding: 0;
@@ -16,55 +17,130 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            background-color: #1a1a1a; 
+            background-color: #f0f0f0; /* Fondo gris claro más acorde a tu imagen */
+            overflow: hidden; 
         }
 
+        /* --- Contenedor de la Imagen --- */
         .image-container {
             width: 100%;
             height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
+            position: relative;
         }
 
         .image-container img {
             width: 100%;
             height: 100%;
-            object-fit: cover; 
+            object-fit: cover; /* Mantiene proporciones */
             
-            /* Animación suave */
+            /* Animación suave de entrada para la imagen */
             opacity: 0; 
-            transition: opacity 0.8s ease-in-out;
+            transition: opacity 1s ease-in-out;
         }
 
+        /* Clase activada por JS */
         .image-container img.loaded {
             opacity: 1;
+        }
+
+        /* --- Pantalla de Carga (Loader) --- */
+        #loader-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #f0f0f0; /* Mismo color del fondo */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10; /* Siempre por encima */
+            transition: opacity 0.8s ease-out, visibility 0.8s;
+        }
+
+        /* Oculta el loader con efecto suave */
+        #loader-wrapper.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* --- Relojito de Arena (Animación CSS) --- */
+        .hourglass {
+            display: inline-block;
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+        
+        .hourglass:after {
+            content: " ";
+            display: block;
+            border-radius: 50%;
+            width: 0;
+            height: 0;
+            margin: 8px;
+            box-sizing: border-box;
+            /* Usamos el color rosa de tu imagen */
+            border: 32px solid #e91e63;
+            border-color: #e91e63 transparent #e91e63 transparent;
+            animation: spin-hourglass 1.2s infinite;
+        }
+
+        @keyframes spin-hourglass {
+            0% {
+                transform: rotate(0);
+                animation-timing-function: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+            }
+            50% {
+                transform: rotate(900deg);
+                animation-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+            }
+            100% {
+                transform: rotate(1800deg);
+            }
         }
     </style>
 </head>
 <body>
 
+    <!-- ================= HTML ================= -->
     <div class="image-container">
+        
+        <!-- Esta capa está ENCIMA de la imagen -->
+        <div id="loader-wrapper">
+            <div class="hourglass"></div>
+        </div>
+
         <picture>
-            <!-- Vertical -->
+            <!-- Versión Vertical (para celulares) -->
             <source media="(orientation: portrait)" srcset="https://i.imgur.com/KyYijUJ.jpeg">
-            <!-- Horizontal -->
+            <!-- Versión Horizontal (para PC, como tu captura) -->
             <img id="hero-image" src="https://i.imgur.com/yLfIASE.jpeg" alt="Imagen promocional">
         </picture>
     </div>
 
+    <!-- ================= JS ================= -->
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             const img = document.getElementById('hero-image');
+            const loader = document.getElementById('loader-wrapper');
 
-            const revealImage = () => {
-                img.classList.add('loaded');
+            const revealPage = () => {
+                // Forzamos una espera mínima de 1.5 segundos (1500ms)
+                setTimeout(() => {
+                    loader.classList.add('hidden'); // Oculta el loader (reloj)
+                    img.classList.add('loaded');     // Muestra la imagen (muy pronto)
+                }, 1500); // <-- AJUSTA ESTE TIEMPO AQUÍ (en milisegundos)
             };
 
+            // Ejecutamos la función, sin importar qué tan rápido cargue la imagen
             if (img.complete) {
-                revealImage();
+                revealPage();
             } else {
-                img.addEventListener('load', revealImage);
+                img.addEventListener('load', revealPage);
             }
         });
     </script>
